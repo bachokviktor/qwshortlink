@@ -296,7 +296,7 @@ SIMPLE_JWT = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "QWShortLink API",
     "DESCRIPTION": _("This is the backend API of QWShortLink"),
-    "VERSION": "2.0.2",
+    "VERSION": "3.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "TAGS": [
         {
