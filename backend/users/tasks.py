@@ -8,7 +8,7 @@ from django.utils import timezone
 
 
 @shared_task
-def send_async_email(subject, message, sender, recipient):
+def send_async_email(subject: str, message: str, sender: str, recipient: str) -> None:
     """
     This task asynchronously sends an email to a user.
     """
@@ -16,7 +16,7 @@ def send_async_email(subject, message, sender, recipient):
 
 
 @shared_task
-def clear_db():
+def clear_db() -> None:
     """
     This task deletes all the unverified user accounts from the database.
     """

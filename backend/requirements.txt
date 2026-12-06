@@ -15,3 +15,8 @@ pytest
 pytest-django
 python-dotenv
 ruff
+mypy
+django-stubs
+django-stubs-ext
+djangorestframework-stubs
+celery-types

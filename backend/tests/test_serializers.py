@@ -3,18 +3,19 @@ import pytest
 from links.models import Link
 from links.serializers import CompactLinkSerializer, LinkSerializer
 from users import serializers
+from users.models import CustomUser
 
 
 @pytest.mark.django_db
 class TestUserSerializers:
-    def test_retrieve_user(self, django_test_user):
+    def test_retrieve_user(self, django_test_user: CustomUser) -> None:
         serializer = serializers.UserSerializer(django_test_user)
         data = serializer.data
 
         assert data["pk"] == django_test_user.id
         assert data["username"] == django_test_user.username
 
-    def test_update_user(self, django_test_user):
+    def test_update_user(self, django_test_user: CustomUser) -> None:
         new_data = {
             "username": "testuser_new",
             "first_name": "User",
@@ -35,7 +36,7 @@ class TestUserSerializers:
 
 @pytest.mark.django_db
 class TestLinkSerializers:
-    def test_create_link(self, django_test_user):
+    def test_create_link(self, django_test_user: CustomUser) -> None:
         serializer = LinkSerializer(data={"url": "https://example.com/"})
 
         validation_status = serializer.is_valid()
@@ -46,7 +47,7 @@ class TestLinkSerializers:
         assert Link.objects.count() == 1
         assert serializer.instance in django_test_user.links.all()
 
-    def test_retrieve_compact(self, django_test_user):
+    def test_retrieve_compact(self, django_test_user: CustomUser) -> None:
         link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         serializer = CompactLinkSerializer(link)
@@ -55,7 +56,7 @@ class TestLinkSerializers:
         assert data["id"] == link.id
         assert data["url"] == link.url
 
-    def test_retrieve_compact_many(self, django_test_user):
+    def test_retrieve_compact_many(self, django_test_user: CustomUser) -> None:
         Link.objects.create(url="https://example.com/", owner=django_test_user)
         Link.objects.create(url="https://another.example.com/", owner=django_test_user)
 
@@ -63,7 +64,7 @@ class TestLinkSerializers:
 
         assert len(serializer.data) == 2
 
-    def test_retrieve_link(self, django_test_user):
+    def test_retrieve_link(self, django_test_user: CustomUser) -> None:
         link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         serializer = LinkSerializer(link)
@@ -72,7 +73,7 @@ class TestLinkSerializers:
         assert data["id"] == link.id
         assert data["url"] == link.url
 
-    def test_update_link(self, django_test_user):
+    def test_update_link(self, django_test_user: CustomUser) -> None:
         link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         new_data = {

@@ -18,7 +18,7 @@ last=$(cat "$state_file" 2>/dev/null)
 if [ "$(docker inspect -f '{{.State.Running}}' qwshortlink-backend 2>/dev/null)" != "true" ]; then
     [ "$last" = "down:$fp" ] && exit 0
     echo "down:$fp" > "$state_file"
-    echo "Container qwshortlink-backend is not running, so ruff and the test suite could not run on the backend. Start the containers with 'docker compose -f docker-compose.dev.yml up --build -d' and try again." >&2
+    echo "Container qwshortlink-backend is not running, so ruff, mypy and the test suite could not run on the backend. Start the containers with 'docker compose -f docker-compose.dev.yml up --build -d' and try again." >&2
     exit 2
 fi
 
@@ -30,6 +30,11 @@ if ! output=$(docker exec qwshortlink-backend ruff format --quiet 2>&1); then
 fi
 if ! output=$(docker exec qwshortlink-backend ruff check --output-format concise 2>&1); then
     echo "ruff check found problems in the backend (paths are relative to backend/). Fix each one, or add '# noqa: <CODE>' to the line if a fix isn't sensible:" >&2
+    echo "$output" >&2
+    status=2
+fi
+if ! output=$(docker exec qwshortlink-backend mypy . 2>&1); then
+    echo "mypy found type errors in the backend (paths are relative to backend/). Fix each one with proper annotations, and use '# type: ignore[<code>]' only if a fix isn't sensible:" >&2
     echo "$output" >&2
     status=2
 fi

@@ -1,3 +1,5 @@
+from typing import Any
+
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
@@ -8,7 +10,9 @@ class CustomPageNumberPagination(PageNumberPagination):
     next and previous page numbers, as well as the total number of pages
     """
 
-    def get_paginated_response(self, data):
+    def get_paginated_response(self, data: Any) -> Response:
+        assert self.page is not None
+
         return Response(
             {
                 "count": self.page.paginator.count,
@@ -21,7 +25,7 @@ class CustomPageNumberPagination(PageNumberPagination):
             }
         )
 
-    def get_paginated_response_schema(self, schema):
+    def get_paginated_response_schema(self, schema: dict[str, Any]) -> dict[str, Any]:
         return {
             "type": "object",
             "required": ["count", "total_pages", "results"],

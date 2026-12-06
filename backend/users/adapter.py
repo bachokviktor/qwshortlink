@@ -1,10 +1,14 @@
+from typing import Any
+
 from allauth.account.adapter import DefaultAccountAdapter
 
 from .tasks import send_async_email
 
 
-class CustomAccountAdapter(DefaultAccountAdapter):
-    def send_mail(self, template_prefix, email, context):
+class CustomAccountAdapter(DefaultAccountAdapter):  # type: ignore[misc]
+    def send_mail(
+        self, template_prefix: str, email: str, context: dict[str, Any]
+    ) -> None:
         context.update(
             {
                 "current_site": {

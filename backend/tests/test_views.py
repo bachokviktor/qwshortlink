@@ -1,13 +1,17 @@
 import pytest
 from django.urls import reverse
 from rest_framework import status
+from rest_framework.test import APIClient
 
 from links.models import Link
+from users.models import CustomUser
 
 
 @pytest.mark.django_db
 class TestUserViews:
-    def test_fetch_user_links(self, django_test_user, api_client):
+    def test_fetch_user_links(
+        self, django_test_user: CustomUser, api_client: APIClient
+    ) -> None:
         Link.objects.create(url="https://example.com/", owner=django_test_user)
         Link.objects.create(url="https://another.example.com/", owner=django_test_user)
 
@@ -18,7 +22,9 @@ class TestUserViews:
         assert response.status_code == status.HTTP_200_OK
         assert len(response.data["results"]) == 2
 
-    def test_fetch_filtered_links(self, django_test_user, api_client):
+    def test_fetch_filtered_links(
+        self, django_test_user: CustomUser, api_client: APIClient
+    ) -> None:
         Link.objects.create(url="https://example.com/", owner=django_test_user)
         searched = Link.objects.create(
             url="https://another.example.com/", owner=django_test_user
@@ -34,7 +40,9 @@ class TestUserViews:
         assert len(response.data["results"]) == 1
         assert response.data["results"][0]["short_code"] == searched.short_code
 
-    def test_fetch_user_stats(self, django_test_user, api_client):
+    def test_fetch_user_stats(
+        self, django_test_user: CustomUser, api_client: APIClient
+    ) -> None:
         top_link = Link.objects.create(
             url="https://example.com/", clicks=10, owner=django_test_user
         )
@@ -52,7 +60,7 @@ class TestUserViews:
         assert response.data["top_link"] == top_link.short_code
         assert response.data["top_clicks"] == top_link.clicks
 
-    def test_anonymous_user_links(self, api_client):
+    def test_anonymous_user_links(self, api_client: APIClient) -> None:
         response = api_client.get(reverse("user-links"), format="json")
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
@@ -60,10 +68,9 @@ class TestUserViews:
 
 @pytest.mark.django_db
 class TestLinkViews:
-    def test_create_link(self, django_test_user, api_client):
-        django_test_user.verified = True
-        django_test_user.save()
-
+    def test_create_link(
+        self, django_test_user: CustomUser, api_client: APIClient
+    ) -> None:
         payload = {
             "url": "https://new.example.com/",
         }
@@ -77,7 +84,9 @@ class TestLinkViews:
         assert response.status_code == status.HTTP_201_CREATED
         assert Link.objects.count() == 1
 
-    def test_list_links(self, django_test_user, api_client):
+    def test_list_links(
+        self, django_test_user: CustomUser, api_client: APIClient
+    ) -> None:
         Link.objects.create(url="https://example.com/", owner=django_test_user)
         Link.objects.create(url="https://another.example.com/", owner=django_test_user)
 
@@ -86,7 +95,9 @@ class TestLinkViews:
         assert response.status_code == status.HTTP_200_OK
         assert len(response.data["results"]) == 2
 
-    def test_filter_links(self, django_test_user, api_client):
+    def test_filter_links(
+        self, django_test_user: CustomUser, api_client: APIClient
+    ) -> None:
         link = Link.objects.create(url="https://example.com/", owner=django_test_user)
         Link.objects.create(url="https://another.example.com/", owner=django_test_user)
 
@@ -99,10 +110,9 @@ class TestLinkViews:
         assert len(response.data["results"]) == 1
         assert response.data["results"][0]["id"] == link.id
 
-    def test_retrieve_link(self, django_test_user, api_client):
-        django_test_user.verified = True
-        django_test_user.save()
-
+    def test_retrieve_link(
+        self, django_test_user: CustomUser, api_client: APIClient
+    ) -> None:
         link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         api_client.force_authenticate(django_test_user)
@@ -114,10 +124,9 @@ class TestLinkViews:
         assert response.status_code == status.HTTP_200_OK
         assert response.data["url"] == link.url
 
-    def test_update_link(self, django_test_user, api_client):
-        django_test_user.verified = True
-        django_test_user.save()
-
+    def test_update_link(
+        self, django_test_user: CustomUser, api_client: APIClient
+    ) -> None:
         link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         new_data = {
@@ -137,10 +146,9 @@ class TestLinkViews:
         assert response.status_code == status.HTTP_200_OK
         assert link.url == new_data["url"]
 
-    def test_delete_link(self, django_test_user, api_client):
-        django_test_user.verified = True
-        django_test_user.save()
-
+    def test_delete_link(
+        self, django_test_user: CustomUser, api_client: APIClient
+    ) -> None:
         link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         api_client.force_authenticate(django_test_user)
@@ -152,7 +160,9 @@ class TestLinkViews:
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert Link.objects.count() == 0
 
-    def test_anonymous_detail(self, django_test_user, api_client):
+    def test_anonymous_detail(
+        self, django_test_user: CustomUser, api_client: APIClient
+    ) -> None:
         link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         response = api_client.get(
@@ -161,15 +171,17 @@ class TestLinkViews:
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
-    def test_forbidden_detail(self, django_user_model, django_test_user, api_client):
+    def test_forbidden_detail(
+        self,
+        django_user_model: type[CustomUser],
+        django_test_user: CustomUser,
+        api_client: APIClient,
+    ) -> None:
         link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         testuser2 = django_user_model.objects.create_user(
             username="testuser2", password="x5AXFqw7"
         )
-
-        testuser2.verified = True
-        testuser2.save()
 
         api_client.force_authenticate(testuser2)
 

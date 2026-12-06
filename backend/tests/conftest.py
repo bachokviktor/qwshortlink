@@ -1,9 +1,12 @@
 import pytest
+from pytest_django import Settings
 from rest_framework.test import APIClient
+
+from users.models import CustomUser
 
 
 @pytest.fixture(autouse=True)
-def use_dummy_cache_backend(settings):
+def use_dummy_cache_backend(settings: Settings) -> None:
     settings.CACHES = {
         "default": {
             "BACKEND": "django.core.cache.backends.dummy.DummyCache",
@@ -12,7 +15,7 @@ def use_dummy_cache_backend(settings):
 
 
 @pytest.fixture
-def django_test_user(db, django_user_model):
+def django_test_user(db: None, django_user_model: type[CustomUser]) -> CustomUser:
     """
     Creates and returns a test user instance.
     """
@@ -24,7 +27,7 @@ def django_test_user(db, django_user_model):
 
 
 @pytest.fixture
-def api_client():
+def api_client() -> APIClient:
     """
     Returns an instance of REST Framework APIClient.
     """

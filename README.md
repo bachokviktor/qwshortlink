@@ -33,7 +33,7 @@ Shortened link of this repository: https://qwsl.click/l/sgGbnu
 
 **Infrastructure:** PostgreSQL, Redis, Celery, nginx, Docker
 
-**Testing and linting:** pytest, Ruff
+**Testing and linting:** pytest, Ruff, mypy
 
 ## Quickstart
 
@@ -90,6 +90,12 @@ Format the backend with Ruff in Docker
 
 ``` bash
 docker exec -t qwshortlink-backend ruff format
+```
+
+Type check the backend with mypy in Docker
+
+``` bash
+docker exec -t qwshortlink-backend mypy .
 ```
 
 ## Screenshots

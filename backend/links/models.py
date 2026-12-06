@@ -6,7 +6,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 
-def generate_short_code():
+def generate_short_code() -> str:
     """
     Generates a short random string.
     """
@@ -51,5 +51,5 @@ class Link(models.Model):
         verbose_name_plural = _("links")
         indexes = [models.Index(fields=["url"]), models.Index(fields=["short_code"])]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.short_code}: {self.url}"

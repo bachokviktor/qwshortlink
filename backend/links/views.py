@@ -1,4 +1,8 @@
-from django.db.models import F
+from collections.abc import Sequence
+from typing import Any
+
+from django.db.models import F, QuerySet
+from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
@@ -8,6 +12,10 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import permissions
 from rest_framework.decorators import action
+from rest_framework.permissions import BasePermission
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.serializers import BaseSerializer
 from rest_framework.viewsets import ModelViewSet
 
 from . import filtersets, models, serializers
@@ -99,7 +107,7 @@ from .permissions import IsOwner
         ],
     ),
 )
-class LinkViewSet(ModelViewSet):
+class LinkViewSet(ModelViewSet[models.Link]):
     """
     This view is used to create, retrieve, or update information
     about the links.
@@ -109,11 +117,11 @@ class LinkViewSet(ModelViewSet):
     filterset_class = filtersets.LinkFilter
 
     @method_decorator(cache_page(300))
-    def list(self, request, *args, **kwargs):
+    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         return super().list(request, *args, **kwargs)
 
     @action(detail=True, methods=["get"])
-    def redirect(self, request, pk=None):
+    def redirect(self, request: Request, pk: str | None = None) -> HttpResponseRedirect:
         link = get_object_or_404(models.Link, pk=pk)
 
         link.clicks = F("clicks") + 1
@@ -121,19 +129,20 @@ class LinkViewSet(ModelViewSet):
 
         return redirect(link.url)
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[models.Link]:
         if self.action == "list":
             return models.Link.objects.all().order_by("-created_at")
 
         return models.Link.objects.all()
 
-    def get_serializer_class(self):
+    def get_serializer_class(self) -> type[BaseSerializer[models.Link]]:
         if self.action == "list":
             return serializers.CompactLinkSerializer
 
         return serializers.LinkSerializer
 
-    def get_permissions(self):
+    def get_permissions(self) -> Sequence[BasePermission]:
+        permission_classes: Sequence[type[BasePermission]]
         if (self.action == "list") or (self.action == "redirect"):
             permission_classes = [permissions.AllowAny]
         elif self.action == "create":
@@ -143,5 +152,5 @@ class LinkViewSet(ModelViewSet):
 
         return [permission() for permission in permission_classes]
 
-    def perform_create(self, serializer):
+    def perform_create(self, serializer: BaseSerializer[models.Link]) -> None:
         serializer.save(owner=self.request.user)

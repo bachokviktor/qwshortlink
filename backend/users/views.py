@@ -1,10 +1,13 @@
+from typing import Any, cast
+
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from dj_rest_auth.jwt_auth import unset_jwt_cookies
 from dj_rest_auth.registration.views import SocialLoginView
 from dj_rest_auth.views import UserDetailsView
 from django.conf import settings
-from django.db.models import Sum
+from django.db.models import QuerySet, Sum
+from django.http import HttpResponseRedirect
 from django.shortcuts import redirect
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
@@ -21,6 +24,7 @@ from drf_spectacular.utils import (
 )
 from rest_framework import generics, serializers, status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -28,6 +32,7 @@ from links.filtersets import MultiLinkFilter
 from links.models import Link
 from links.serializers import LinkSerializer
 
+from .models import CustomUser
 from .serializers import ChangeEmailSerializer
 
 
@@ -52,10 +57,10 @@ from .serializers import ChangeEmailSerializer
         },
     ),
 )
-class CustomUserDetailsView(UserDetailsView):
-    def delete(self, request):
+class CustomUserDetailsView(UserDetailsView):  # type: ignore[misc]
+    def delete(self, request: Request) -> Response:
         user = self.get_object()
-        password = request.data.get("password")
+        password = cast(dict[str, Any], request.data).get("password")
 
         if not password:
             return Response(
@@ -96,7 +101,9 @@ class CustomUserDetailsView(UserDetailsView):
     ),
 )
 class ConfirmEmailView(APIView):
-    def get(self, request, key=None):
+    def get(
+        self, request: Request, key: str | None = None
+    ) -> Response | HttpResponseRedirect:
         if not key:
             return Response(status=status.HTTP_400_BAD_REQUEST)
 
@@ -127,7 +134,9 @@ class ConfirmEmailView(APIView):
     ),
 )
 class ConfirmPasswordResetView(APIView):
-    def get(self, request, uid=None, token=None):
+    def get(
+        self, request: Request, uid: str | None = None, token: str | None = None
+    ) -> Response | HttpResponseRedirect:
         if not uid or not token:
             return Response(status=status.HTTP_400_BAD_REQUEST)
 
@@ -140,7 +149,7 @@ class ConfirmPasswordResetView(APIView):
         description=_("Authenticate a user with Google social auth"),
     ),
 )
-class GoogleLoginView(SocialLoginView):
+class GoogleLoginView(SocialLoginView):  # type: ignore[misc]
     throttle_scope = "dj_rest_auth"
     client_class = OAuth2Client
     adapter_class = GoogleOAuth2Adapter
@@ -156,12 +165,12 @@ class GoogleLoginView(SocialLoginView):
         },
     ),
 )
-class ChangeEmailView(generics.CreateAPIView):
+class ChangeEmailView(generics.CreateAPIView[Any]):
     throttle_scope = "dj_rest_auth"
     permission_classes = [IsAuthenticated]
     serializer_class = ChangeEmailSerializer
 
-    def create(self, request, *args, **kwargs):
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
@@ -172,11 +181,6 @@ class ChangeEmailView(generics.CreateAPIView):
             status=status.HTTP_201_CREATED,
             headers=headers,
         )
-
-    def get_serializer_context(self):
-        context = super().get_serializer_context()
-        context["request"] = self.request
-        return context
 
 
 @extend_schema_view(
@@ -199,7 +203,7 @@ class ChangeEmailView(generics.CreateAPIView):
         ],
     ),
 )
-class UserLinksView(generics.ListAPIView):
+class UserLinksView(generics.ListAPIView[Link]):
     """
     This view is used to fetch all links of the current user.
     """
@@ -209,11 +213,11 @@ class UserLinksView(generics.ListAPIView):
     filter_backends = [filters.DjangoFilterBackend]
     filterset_class = MultiLinkFilter
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Link]:
         if getattr(self, "swagger_fake_view", False):
             return Link.objects.none()
 
-        return self.request.user.links.all().order_by("-created_at")
+        return cast(CustomUser, self.request.user).links.all().order_by("-created_at")
 
 
 @extend_schema_view(
@@ -242,10 +246,11 @@ class UserStatView(APIView):
 
     @method_decorator(cache_page(180))
     @method_decorator(vary_on_cookie)
-    def get(self, request):
-        total_links = request.user.links.count()
-        total_clicks = request.user.links.aggregate(Sum("clicks", default=0))
-        top_link = request.user.links.order_by("-clicks").first()
+    def get(self, request: Request) -> Response:
+        user = cast(CustomUser, request.user)
+        total_links = user.links.count()
+        total_clicks = user.links.aggregate(Sum("clicks", default=0))
+        top_link = user.links.order_by("-clicks").first()
         top_clicks = top_link.clicks if top_link else 0
 
         return Response(

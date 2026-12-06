@@ -13,6 +13,7 @@ docker compose -f docker-compose.dev.yml up --build
 Source is mounted into the containers, so code changes hot reload. Containers: `qwshortlink-backend` (:8000), `qwshortlink-frontend` (:5173), `qwshortlink-celery`, `qwshortlink-celery-beat`, `qwshortlink-db`, `qwshortlink-redis`.
 
 - Backend tests: `docker exec -t qwshortlink-backend pytest -v`
+- Backend type check: `docker exec -t qwshortlink-backend mypy .`
 - Django commands: `docker exec -it qwshortlink-backend python3 manage.py <cmd>`
 - Frontend checks: `docker exec -t qwshortlink-frontend npm run lint` and `npm run build`
 
