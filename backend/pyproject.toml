@@ -1,2 +1,11 @@
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+extend-exclude = ["**/migrations/**"]
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I"]

@@ -1,31 +1,32 @@
-from django.utils.decorators import method_decorator
-from django.views.decorators.cache import cache_page
-from django.views.decorators.vary import vary_on_cookie
-from django.shortcuts import redirect
-from django.conf import settings
-from django.db.models import Sum
-from django.utils.translation import gettext_lazy as _
-from django_filters import rest_framework as filters
-from rest_framework.permissions import IsAuthenticated
-from rest_framework import generics
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
-from rest_framework import serializers
-from drf_spectacular.utils import (
-    extend_schema_view, extend_schema, OpenApiParameter, inline_serializer
-)
-from drf_spectacular.contrib.rest_auth import RestAuthDetailSerializer
-from drf_spectacular.types import OpenApiTypes
-from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
+from allauth.socialaccount.providers.oauth2.client import OAuth2Client
+from dj_rest_auth.jwt_auth import unset_jwt_cookies
 from dj_rest_auth.registration.views import SocialLoginView
 from dj_rest_auth.views import UserDetailsView
-from dj_rest_auth.jwt_auth import unset_jwt_cookies
+from django.conf import settings
+from django.db.models import Sum
+from django.shortcuts import redirect
+from django.utils.decorators import method_decorator
+from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import cache_page
+from django.views.decorators.vary import vary_on_cookie
+from django_filters import rest_framework as filters
+from drf_spectacular.contrib.rest_auth import RestAuthDetailSerializer
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    extend_schema,
+    extend_schema_view,
+    inline_serializer,
+)
+from rest_framework import generics, serializers, status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from links.serializers import LinkSerializer
-from links.models import Link
 from links.filtersets import MultiLinkFilter
+from links.models import Link
+from links.serializers import LinkSerializer
 
 from .serializers import ChangeEmailSerializer
 
@@ -48,8 +49,8 @@ from .serializers import ChangeEmailSerializer
         description=_("Delete the current user with password confirmation"),
         responses={
             204: None,
-        }
-    )
+        },
+    ),
 )
 class CustomUserDetailsView(UserDetailsView):
     def delete(self, request):
@@ -64,11 +65,7 @@ class CustomUserDetailsView(UserDetailsView):
 
         if not user.check_password(password):
             return Response(
-                {
-                    "error": _(
-                        "Failed to authenticate with provided credentials."
-                    )
-                },
+                {"error": _("Failed to authenticate with provided credentials.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -83,12 +80,8 @@ class CustomUserDetailsView(UserDetailsView):
 
 @extend_schema_view(
     get=extend_schema(
-        summary=_(
-            "Redirect a user to the frontend to confirm email verification"
-        ),
-        description=_(
-            "Redirect a user to the frontend to confirm email verification"
-        ),
+        summary=_("Redirect a user to the frontend to confirm email verification"),
+        description=_("Redirect a user to the frontend to confirm email verification"),
         responses={
             302: None,
         },
@@ -97,7 +90,7 @@ class CustomUserDetailsView(UserDetailsView):
                 name="key",
                 description=_("Email verification key"),
                 type=OpenApiTypes.STR,
-                location=OpenApiParameter.PATH
+                location=OpenApiParameter.PATH,
             ),
         ],
     ),
@@ -107,19 +100,13 @@ class ConfirmEmailView(APIView):
         if not key:
             return Response(status=status.HTTP_400_BAD_REQUEST)
 
-        return redirect(
-            f"{settings.FRONTEND_URL}/auth/verification/{key}"
-        )
+        return redirect(f"{settings.FRONTEND_URL}/auth/verification/{key}")
 
 
 @extend_schema_view(
     get=extend_schema(
-        summary=_(
-            "Redirect a user to the frontend to confirm password reset"
-        ),
-        description=_(
-            "Redirect a user to the frontend to confirm password reset"
-        ),
+        summary=_("Redirect a user to the frontend to confirm password reset"),
+        description=_("Redirect a user to the frontend to confirm password reset"),
         responses={
             302: None,
         },
@@ -128,14 +115,14 @@ class ConfirmEmailView(APIView):
                 name="token",
                 description=_("Password reset token"),
                 type=OpenApiTypes.STR,
-                location=OpenApiParameter.PATH
+                location=OpenApiParameter.PATH,
             ),
             OpenApiParameter(
                 name="uid",
                 description=_("User ID"),
                 type=OpenApiTypes.STR,
-                location=OpenApiParameter.PATH
-            )
+                location=OpenApiParameter.PATH,
+            ),
         ],
     ),
 )
@@ -144,9 +131,7 @@ class ConfirmPasswordResetView(APIView):
         if not uid or not token:
             return Response(status=status.HTTP_400_BAD_REQUEST)
 
-        return redirect(
-            f"{settings.FRONTEND_URL}/auth/reset/{uid}/{token}"
-        )
+        return redirect(f"{settings.FRONTEND_URL}/auth/reset/{uid}/{token}")
 
 
 @extend_schema_view(
@@ -185,7 +170,7 @@ class ChangeEmailView(generics.CreateAPIView):
         return Response(
             {"detail": _("Verification e-mail sent.")},
             status=status.HTTP_201_CREATED,
-            headers=headers
+            headers=headers,
         )
 
     def get_serializer_context(self):
@@ -203,14 +188,14 @@ class ChangeEmailView(generics.CreateAPIView):
                 name="page",
                 description=_("A page number within the paginated result set"),
                 type=OpenApiTypes.INT,
-                location=OpenApiParameter.QUERY
+                location=OpenApiParameter.QUERY,
             ),
             OpenApiParameter(
                 name="q",
                 description=_("Search string for filtering"),
                 type=OpenApiTypes.STR,
-                location=OpenApiParameter.QUERY
-            )
+                location=OpenApiParameter.QUERY,
+            ),
         ],
     ),
 )
@@ -218,6 +203,7 @@ class UserLinksView(generics.ListAPIView):
     """
     This view is used to fetch all links of the current user.
     """
+
     serializer_class = LinkSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.DjangoFilterBackend]
@@ -242,7 +228,7 @@ class UserLinksView(generics.ListAPIView):
                     "total_clicks": serializers.IntegerField(read_only=True),
                     "top_link": serializers.CharField(read_only=True),
                     "top_clicks": serializers.IntegerField(read_only=True),
-                }
+                },
             )
         },
     ),
@@ -251,6 +237,7 @@ class UserStatView(APIView):
     """
     This view aggregates user statistics.
     """
+
     permission_classes = [IsAuthenticated]
 
     @method_decorator(cache_page(180))
@@ -268,5 +255,5 @@ class UserStatView(APIView):
                 "top_link": top_link.short_code if top_link else "",
                 "top_clicks": top_clicks,
             },
-            status=status.HTTP_200_OK
+            status=status.HTTP_200_OK,
         )

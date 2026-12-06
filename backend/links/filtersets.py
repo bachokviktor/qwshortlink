@@ -11,15 +11,11 @@ class LinkFilter(filters.FilterSet):
 
 
 class MultiLinkFilter(filters.FilterSet):
-    q = filters.CharFilter(
-        method="url_or_code_match", label="Search"
-    )
+    q = filters.CharFilter(method="url_or_code_match", label="Search")
 
     class Meta:
         model = models.Link
         fields = ["q"]
 
     def url_or_code_match(self, queryset, name, value):
-        return queryset.filter(
-            Q(url__icontains=value) | Q(short_code__icontains=value)
-        )
+        return queryset.filter(Q(url__icontains=value) | Q(short_code__icontains=value))

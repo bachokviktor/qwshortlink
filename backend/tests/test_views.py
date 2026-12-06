@@ -8,40 +8,26 @@ from links.models import Link
 @pytest.mark.django_db
 class TestUserViews:
     def test_fetch_user_links(self, django_test_user, api_client):
-        Link.objects.create(
-            url="https://example.com/",
-            owner=django_test_user
-        )
-        Link.objects.create(
-            url="https://another.example.com/",
-            owner=django_test_user
-        )
+        Link.objects.create(url="https://example.com/", owner=django_test_user)
+        Link.objects.create(url="https://another.example.com/", owner=django_test_user)
 
         api_client.force_authenticate(django_test_user)
 
-        response = api_client.get(
-            reverse("user-links"),
-            format="json"
-        )
+        response = api_client.get(reverse("user-links"), format="json")
 
         assert response.status_code == status.HTTP_200_OK
         assert len(response.data["results"]) == 2
 
     def test_fetch_filtered_links(self, django_test_user, api_client):
-        Link.objects.create(
-            url="https://example.com/",
-            owner=django_test_user
-        )
+        Link.objects.create(url="https://example.com/", owner=django_test_user)
         searched = Link.objects.create(
-            url="https://another.example.com/",
-            owner=django_test_user
+            url="https://another.example.com/", owner=django_test_user
         )
 
         api_client.force_authenticate(django_test_user)
 
         response = api_client.get(
-            reverse("user-links", query={"q": "another"}),
-            format="json"
+            reverse("user-links", query={"q": "another"}), format="json"
         )
 
         assert response.status_code == status.HTTP_200_OK
@@ -50,22 +36,15 @@ class TestUserViews:
 
     def test_fetch_user_stats(self, django_test_user, api_client):
         top_link = Link.objects.create(
-            url="https://example.com/",
-            clicks=10,
-            owner=django_test_user
+            url="https://example.com/", clicks=10, owner=django_test_user
         )
         Link.objects.create(
-            url="https://another.example.com/",
-            clicks=5,
-            owner=django_test_user
+            url="https://another.example.com/", clicks=5, owner=django_test_user
         )
 
         api_client.force_authenticate(django_test_user)
 
-        response = api_client.get(
-            reverse("user-stat"),
-            format="json"
-        )
+        response = api_client.get(reverse("user-stat"), format="json")
 
         assert response.status_code == status.HTTP_200_OK
         assert response.data["total_links"] == 2
@@ -99,14 +78,8 @@ class TestLinkViews:
         assert Link.objects.count() == 1
 
     def test_list_links(self, django_test_user, api_client):
-        Link.objects.create(
-            url="https://example.com/",
-            owner=django_test_user
-        )
-        Link.objects.create(
-            url="https://another.example.com/",
-            owner=django_test_user
-        )
+        Link.objects.create(url="https://example.com/", owner=django_test_user)
+        Link.objects.create(url="https://another.example.com/", owner=django_test_user)
 
         response = api_client.get(reverse("links:link-list"), format="json")
 
@@ -114,18 +87,12 @@ class TestLinkViews:
         assert len(response.data["results"]) == 2
 
     def test_filter_links(self, django_test_user, api_client):
-        link = Link.objects.create(
-            url="https://example.com/",
-            owner=django_test_user
-        )
-        Link.objects.create(
-            url="https://another.example.com/",
-            owner=django_test_user
-        )
+        link = Link.objects.create(url="https://example.com/", owner=django_test_user)
+        Link.objects.create(url="https://another.example.com/", owner=django_test_user)
 
         response = api_client.get(
             reverse("links:link-list", query={"short_code": link.short_code}),
-            format="json"
+            format="json",
         )
 
         assert response.status_code == status.HTTP_200_OK
@@ -136,16 +103,12 @@ class TestLinkViews:
         django_test_user.verified = True
         django_test_user.save()
 
-        link = Link.objects.create(
-            url="https://example.com/",
-            owner=django_test_user
-        )
+        link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         api_client.force_authenticate(django_test_user)
 
         response = api_client.get(
-            reverse("links:link-detail", kwargs={"pk": link.id}),
-            format="json"
+            reverse("links:link-detail", kwargs={"pk": link.id}), format="json"
         )
 
         assert response.status_code == status.HTTP_200_OK
@@ -155,10 +118,7 @@ class TestLinkViews:
         django_test_user.verified = True
         django_test_user.save()
 
-        link = Link.objects.create(
-            url="https://example.com/",
-            owner=django_test_user
-        )
+        link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         new_data = {
             "url": "https://new.example.com/",
@@ -169,7 +129,7 @@ class TestLinkViews:
         response = api_client.put(
             reverse("links:link-detail", kwargs={"pk": link.id}),
             data=new_data,
-            format="json"
+            format="json",
         )
 
         link.refresh_from_db()
@@ -181,45 +141,31 @@ class TestLinkViews:
         django_test_user.verified = True
         django_test_user.save()
 
-        link = Link.objects.create(
-            url="https://example.com/",
-            owner=django_test_user
-        )
+        link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         api_client.force_authenticate(django_test_user)
 
         response = api_client.delete(
-            reverse("links:link-detail", kwargs={"pk": link.id}),
-            format="json"
+            reverse("links:link-detail", kwargs={"pk": link.id}), format="json"
         )
 
         assert response.status_code == status.HTTP_204_NO_CONTENT
         assert Link.objects.count() == 0
 
     def test_anonymous_detail(self, django_test_user, api_client):
-        link = Link.objects.create(
-            url="https://example.com/",
-            owner=django_test_user
-        )
+        link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         response = api_client.get(
-            reverse("links:link-detail", kwargs={"pk": link.id}),
-            format="json"
+            reverse("links:link-detail", kwargs={"pk": link.id}), format="json"
         )
 
         assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
-    def test_forbidden_detail(
-            self, django_user_model, django_test_user, api_client
-    ):
-        link = Link.objects.create(
-            url="https://example.com/",
-            owner=django_test_user
-        )
+    def test_forbidden_detail(self, django_user_model, django_test_user, api_client):
+        link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         testuser2 = django_user_model.objects.create_user(
-            username="testuser2",
-            password="x5AXFqw7"
+            username="testuser2", password="x5AXFqw7"
         )
 
         testuser2.verified = True
@@ -228,8 +174,7 @@ class TestLinkViews:
         api_client.force_authenticate(testuser2)
 
         response = api_client.get(
-            reverse("links:link-detail", kwargs={"pk": link.id}),
-            format="json"
+            reverse("links:link-detail", kwargs={"pk": link.id}), format="json"
         )
 
         assert response.status_code == status.HTTP_403_FORBIDDEN

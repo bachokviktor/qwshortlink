@@ -33,7 +33,7 @@ All API routes are under `/api/`. JWT is stored in HttpOnly cookies. `/l/:shortC
 - Inline single-use helpers unless they improve readability and reduce complexity.
 - Follow PEP 8 for Python.
 - Don't add comments unless the logic is really obscure.
-- Test your changes in Docker, then run the full test suite in Docker.
+- Test your changes in Docker.
 
 ## Translations
 

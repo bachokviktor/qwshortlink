@@ -1,9 +1,10 @@
 from datetime import timedelta
-from django.core.mail import send_mail
-from django.contrib.auth import get_user_model
-from django.utils import timezone
+
 from allauth.account.models import EmailConfirmation
 from celery import shared_task
+from django.contrib.auth import get_user_model
+from django.core.mail import send_mail
+from django.utils import timezone
 
 
 @shared_task
@@ -24,5 +25,5 @@ def clear_db():
     get_user_model().objects.filter(
         emailaddress__verified=False,
         emailaddress__primary=True,
-        date_joined__lt=timezone.now()-timedelta(days=3)
+        date_joined__lt=timezone.now() - timedelta(days=3),
     ).delete()

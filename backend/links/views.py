@@ -1,18 +1,16 @@
-from django.utils.translation import gettext_lazy as _
-from django.utils.decorators import method_decorator
-from django.views.decorators.cache import cache_page
-from django.shortcuts import redirect, get_object_or_404
 from django.db.models import F
-from rest_framework.viewsets import ModelViewSet
-from rest_framework.decorators import action
-from rest_framework import permissions
+from django.shortcuts import get_object_or_404, redirect
+from django.utils.decorators import method_decorator
+from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import cache_page
 from django_filters import rest_framework as filters
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import (
-    extend_schema_view, extend_schema, OpenApiParameter
-)
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
+from rest_framework import permissions
+from rest_framework.decorators import action
+from rest_framework.viewsets import ModelViewSet
 
-from . import serializers, models, filtersets
+from . import filtersets, models, serializers
 from .permissions import IsOwner
 
 
@@ -25,15 +23,15 @@ from .permissions import IsOwner
                 name="page",
                 description=_("A page number within the paginated result set"),
                 type=OpenApiTypes.INT,
-                location=OpenApiParameter.QUERY
+                location=OpenApiParameter.QUERY,
             ),
             OpenApiParameter(
                 name="short_code",
                 description=_("Short code corresponding to a link"),
                 type=OpenApiTypes.STR,
-                location=OpenApiParameter.QUERY
-            )
-        ]
+                location=OpenApiParameter.QUERY,
+            ),
+        ],
     ),
     redirect=extend_schema(
         summary=_("Redirect to a link by id"),
@@ -43,7 +41,7 @@ from .permissions import IsOwner
                 name="id",
                 description=_("An integer id identifying the link"),
                 type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH
+                location=OpenApiParameter.PATH,
             )
         ],
         responses={302: None},
@@ -60,9 +58,9 @@ from .permissions import IsOwner
                 name="id",
                 description=_("An integer id identifying the link"),
                 type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH
+                location=OpenApiParameter.PATH,
             )
-        ]
+        ],
     ),
     update=extend_schema(
         summary=_("Update a link with specified id"),
@@ -72,9 +70,9 @@ from .permissions import IsOwner
                 name="id",
                 description=_("An integer id identifying the link"),
                 type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH
+                location=OpenApiParameter.PATH,
             )
-        ]
+        ],
     ),
     partial_update=extend_schema(
         summary=_("Partially update a link with specified id"),
@@ -84,9 +82,9 @@ from .permissions import IsOwner
                 name="id",
                 description=_("An integer id identifying the link"),
                 type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH
+                location=OpenApiParameter.PATH,
             )
-        ]
+        ],
     ),
     destroy=extend_schema(
         summary=_("Delete a link with specified id"),
@@ -96,9 +94,9 @@ from .permissions import IsOwner
                 name="id",
                 description=_("An integer id identifying the link"),
                 type=OpenApiTypes.INT,
-                location=OpenApiParameter.PATH
+                location=OpenApiParameter.PATH,
             )
-        ]
+        ],
     ),
 )
 class LinkViewSet(ModelViewSet):
@@ -106,6 +104,7 @@ class LinkViewSet(ModelViewSet):
     This view is used to create, retrieve, or update information
     about the links.
     """
+
     filter_backends = [filters.DjangoFilterBackend]
     filterset_class = filtersets.LinkFilter
 
@@ -140,9 +139,7 @@ class LinkViewSet(ModelViewSet):
         elif self.action == "create":
             permission_classes = [permissions.IsAuthenticated]
         else:
-            permission_classes = [
-                permissions.IsAuthenticated, IsOwner
-            ]
+            permission_classes = [permissions.IsAuthenticated, IsOwner]
 
         return [permission() for permission in permission_classes]
 

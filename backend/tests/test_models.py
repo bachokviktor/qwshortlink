@@ -7,9 +7,7 @@ from links.models import Link
 class TestUserModel:
     def test_create_user(self, django_user_model):
         user = django_user_model.objects.create_user(
-            username="testuser",
-            email="testuser@example.com",
-            password="x5AXFqw7"
+            username="testuser", email="testuser@example.com", password="x5AXFqw7"
         )
 
         assert user.id == 1
@@ -19,10 +17,7 @@ class TestUserModel:
 @pytest.mark.django_db
 class TestLinkModel:
     def test_create_link(self, django_test_user):
-        link = Link.objects.create(
-            url="https://example.com/",
-            owner=django_test_user
-        )
+        link = Link.objects.create(url="https://example.com/", owner=django_test_user)
 
         assert link.id == 1
         assert Link.objects.count() == 1

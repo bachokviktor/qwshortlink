@@ -1,12 +1,12 @@
+from allauth.account import app_settings as allauth_account_settings
+from allauth.account.adapter import get_adapter
+from allauth.account.models import EmailAddress
+from allauth.account.utils import filter_users_by_email
+from allauth.utils import get_username_max_length
+from dj_rest_auth.serializers import UserDetailsSerializer
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
-from dj_rest_auth.serializers import UserDetailsSerializer
-from allauth.account import app_settings as allauth_account_settings
-from allauth.account.adapter import get_adapter
-from allauth.utils import get_username_max_length
-from allauth.account.utils import filter_users_by_email
-from allauth.account.models import EmailAddress
 
 
 class EmailAddressSerializer(serializers.ModelSerializer):
@@ -19,6 +19,7 @@ class UserSerializer(UserDetailsSerializer):
     """
     This serializer is used to retrieve or update user data.
     """
+
     username = serializers.CharField(
         max_length=get_username_max_length(),
         min_length=allauth_account_settings.USERNAME_MIN_LENGTH,
@@ -44,9 +45,7 @@ class UserSerializer(UserDetailsSerializer):
             unique_check = unique_check.exclude(pk=self.instance.pk)
 
         if unique_check.exists():
-            raise serializers.ValidationError(
-                _("This username is already taken.")
-            )
+            raise serializers.ValidationError(_("This username is already taken."))
 
         username = get_adapter().clean_username(username, shallow=True)
 

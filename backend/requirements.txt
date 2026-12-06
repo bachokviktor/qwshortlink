@@ -14,3 +14,4 @@ psycopg
 pytest
 pytest-django
 python-dotenv
+ruff

@@ -5,12 +5,14 @@ from .tasks import send_async_email
 
 class CustomAccountAdapter(DefaultAccountAdapter):
     def send_mail(self, template_prefix, email, context):
-        context.update({
-            "current_site": {
-                "domain": "https://qwsl.click",
-                "name": "QWShortLink",
-            },
-        })
+        context.update(
+            {
+                "current_site": {
+                    "domain": "https://qwsl.click",
+                    "name": "QWShortLink",
+                },
+            }
+        )
 
         msg = self.render_mail(template_prefix, email, context)
 
@@ -18,5 +20,5 @@ class CustomAccountAdapter(DefaultAccountAdapter):
             subject=msg.subject,
             message=msg.body,
             sender=msg.from_email,
-            recipient=msg.to[0] if msg.to else ""
+            recipient=msg.to[0] if msg.to else "",
         )

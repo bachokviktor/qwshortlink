@@ -33,7 +33,7 @@ Shortened link of this repository: https://qwsl.click/l/sgGbnu
 
 **Infrastructure:** PostgreSQL, Redis, Celery, nginx, Docker
 
-**Testing:** pytest
+**Testing and linting:** pytest, Ruff
 
 ## Quickstart
 
@@ -78,6 +78,18 @@ Run unit tests in Docker
 
 ``` bash
 docker exec -t qwshortlink-backend pytest -v
+```
+
+Lint the backend with Ruff in Docker
+
+``` bash
+docker exec -t qwshortlink-backend ruff check
+```
+
+Format the backend with Ruff in Docker
+
+``` bash
+docker exec -t qwshortlink-backend ruff format
 ```
 
 ## Screenshots

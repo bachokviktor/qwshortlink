@@ -17,9 +17,7 @@ def django_test_user(db, django_user_model):
     Creates and returns a test user instance.
     """
     user = django_user_model.objects.create_user(
-        username="testuser",
-        email="testuser@example.com",
-        password="x5AXFqw7"
+        username="testuser", email="testuser@example.com", password="x5AXFqw7"
     )
 
     return user
